@@ -3,9 +3,8 @@ import os
 from fastapi import FastAPI
 
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
 
-from database.database import init_schema
+from database.database import init_schema, validate_database_config
 from app.routes import (
     auth,
     integrations,
@@ -18,6 +17,7 @@ from app.routes import (
 )
 
 # Create tables only when explicitly enabled for local/dev convenience.
+validate_database_config()
 db_auto_create = os.getenv("DB_AUTO_CREATE", "false").strip().lower() in {"1", "true", "yes", "on"}
 if db_auto_create:
     init_schema("database/schema.sql")
@@ -29,13 +29,20 @@ app = FastAPI(
     version="2.0.0"
 )
 
-# UNIVERSAL CORS FOR DEVELOPMENT: Allow all origins
+# Development-safe CORS: allow known local frontend origins
+allowed_origins = [
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # Allow all origins for dev/testing
+    allow_origins=allowed_origins,
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type", "X-API-Key"],
 )
 
 
@@ -49,13 +56,16 @@ app.include_router(lookups.router)
 app.include_router(presentations.router)
 app.include_router(integrations.router)
 
-# Serve React frontend build
-import os
-frontend_dist = os.path.join(os.path.dirname(__file__), "../frontend/dist")
-app.mount("/", StaticFiles(directory=frontend_dist, html=True), name="static")
+
+@app.get("/")
+def root():
+    return {"status": "healthy", "message": "API is running"}
 
 
-## The root endpoint is now handled by the React static files mount above.
+@app.get("/health")
+def health():
+    return {"status": "healthy", "message": "API is running"}
+
 
 if __name__ == "__main__":
     import uvicorn

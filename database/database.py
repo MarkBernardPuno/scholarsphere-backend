@@ -7,14 +7,26 @@ from psycopg2.pool import SimpleConnectionPool
 
 load_dotenv()
 
-DATABASE_URL = os.getenv(
-    "DATABASE_URL",
-<<<<<<< HEAD
-    "postgresql://postgres:admin123@localhost:5432/NewScholarSphere",
-=======
-    "postgresql://user:password@localhost:5432/scholar_db",
->>>>>>> b96a08110657e89c15f427110eb642caa7c9a340
-)
+
+def _require_env(name: str) -> str:
+    value = os.getenv(name)
+    if value is None or not value.strip():
+        raise RuntimeError(
+            f"Missing required environment variable '{name}'. "
+            "Create a .env file in the project root and set DATABASE_URL."
+        )
+    return value.strip()
+
+
+DATABASE_URL = _require_env("DATABASE_URL")
+
+
+def validate_database_config() -> None:
+    if not DATABASE_URL.startswith(("postgresql://", "postgres://")):
+        raise RuntimeError(
+            "Invalid DATABASE_URL: expected a PostgreSQL DSN starting with "
+            "'postgresql://' or 'postgres://'."
+        )
 
 _pool: SimpleConnectionPool | None = None
 

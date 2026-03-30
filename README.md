@@ -1,73 +1,28 @@
-# Scholar Sphere (Refactored)
+# Scholar Sphere Backend (FastAPI + PostgreSQL)
 
-This repository contains a full-stack academic research management platform.
+This repository contains the Scholar Sphere backend API built with FastAPI and PostgreSQL.
 
-## Structure
+## Project Structure
 
-- **Backend:** FastAPI app in `app/` and database logic in `database/`
-- **Frontend:** React + Vite app in `frontend/`
-- **Tests:** All tests in `tests/`
-- **Legacy:** Old backend in `backend/` (archived, do not use)
+- `app/` - FastAPI app (routers, services, schemas, auth/security)
+- `database/` - DB connection layer and SQL schema bootstrap
+- `tests/` - backend tests
+- `frontend/` - frontend workspace (not served by backend)
+- `backend/` - archived legacy code (do not use)
 
-## Quick Start
+---
 
-### Backend (FastAPI)
+## Prerequisites
 
-```bash
-cd /workspaces/new-scholar-sphere-merged
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-python -m uvicorn app.main:app --reload
-```
+- Python 3.11+
+- PostgreSQL 15+ (if running locally without Docker)
+- Docker + Docker Compose (recommended)
 
-### Frontend (React)
+---
 
-```bash
-cd /workspaces/new-scholar-sphere-merged/frontend
-npm install
-npm run dev
-```
+## Environment Variables
 
-### Running Tests
-
-```bash
-# Backend tests (pytest required)
-pytest tests/
-```
-
-## Features
-
-- JWT authentication (`/auth/*`)
-- Role-aware user operations (`/users/*`)
-- Research module CRUD and filters (`/research/*`)
-- Research evaluations CRUD and filters (`/research-evaluations/*`)
-- Research outputs CRUD and filters (`/research-outputs/*`)
-- API key protected integration endpoints (`/integrations/*`)
-- PostgreSQL + raw SQL (`psycopg2`)
-- Pydantic validation
-- Interactive API docs
-
-## Notes
-
-- All new backend code should go in `app/` and `database/`.
-- All new frontend code should go in `frontend/`.
-- The `backend/` folder is archived for reference only.
-```
-
-3. Install dependencies:
-
-```bash
-pip install -r requirements.txt
-```
-
-4. Configure environment variables:
-
-```bash
-cp .env.example .env
-```
-
-Set these values in `.env`:
+Create `.env` in project root:
 
 ```env
 DATABASE_URL=postgresql://user:password@localhost:5432/scholar_db
@@ -76,116 +31,79 @@ JWT_SECRET=replace_with_a_secure_jwt_secret
 JWT_ALGORITHM=HS256
 JWT_EXPIRE_MINUTES=60
 DB_AUTO_CREATE=false
-CORS_ALLOW_ORIGINS=http://localhost:3000,http://127.0.0.1:3000
+CORS_ALLOW_ORIGINS=http://localhost:3000,http://127.0.0.1:3000,http://localhost:5173,http://127.0.0.1:5173
 ```
 
-5. Ensure PostgreSQL is running and the database exists.
+Notes:
+- `DATABASE_URL` is required.
+- Set `DB_AUTO_CREATE=true` only for local bootstrap convenience.
 
-6. Start the API:
+---
+
+## Run with Docker (Recommended)
 
 ```bash
+docker-compose up --build
+```
+
+Services:
+- API: `http://localhost:8000`
+- PostgreSQL: `localhost:5432`
+
+---
+
+## Run Locally (Without Docker)
+
+```bash
+python -m venv .venv
+# Windows:
+.venv\Scripts\activate
+# Linux/macOS:
+# source .venv/bin/activate
+
+pip install -r requirements.txt
 python -m uvicorn app.main:app --reload
 ```
 
-## API Docs
+---
 
-- Swagger UI: http://localhost:8000/docs
-- ReDoc: http://localhost:8000/redoc
+## API Documentation
 
-## Current Endpoints
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
 
-### Root
+---
 
-- `GET /`
+## Authentication
 
-### Auth
+### JWT-protected routes
+Use bearer token from login:
 
-- `POST /auth/signup`
-- `POST /auth/login`
-- `GET /auth/me`
+```http
+Authorization: Bearer <access_token>
+```
 
-### Users
-
-- `GET /users/`
-- `GET /users/{user_id}`
-- `PATCH /users/{user_id}/role` (admin)
-
-### Research
-
-- `POST /research/types`
-- `GET /research/types`
-- `POST /research/output-types`
-- `GET /research/output-types`
-- `POST /research/authors`
-- `GET /research/authors`
-- `POST /research/papers`
-- `GET /research/papers`
-- `GET /research/papers/{paper_id}`
-- `PUT /research/papers/{paper_id}`
-- `DELETE /research/papers/{paper_id}`
-
-### Research Outputs
-
-- `POST /research-outputs/` (maps to `publications`)
-- `GET /research-outputs/`
-- `GET /research-outputs/{publication_id}`
-- `PUT /research-outputs/{publication_id}`
-- `DELETE /research-outputs/{publication_id}`
-
-### Presentations
-
-- `POST /presentations/`
-- `GET /presentations/`
-- `GET /presentations/{presentation_id}`
-- `PUT /presentations/{presentation_id}`
-- `DELETE /presentations/{presentation_id}`
-
-### Research Evaluations
-
-- `POST /research-evaluations/`
-- `GET /research-evaluations/`
-- `GET /research-evaluations/{evaluation_id}`
-- `PUT /research-evaluations/{evaluation_id}`
-- `DELETE /research-evaluations/{evaluation_id}`
-
-### Lookups
-
-- `POST /lookups/campuses`
-- `GET /lookups/campuses`
-- `GET /lookups/campuses/{campus_id}`
-- `PUT /lookups/campuses/{campus_id}`
-- `DELETE /lookups/campuses/{campus_id}`
-- `POST /lookups/colleges`
-- `GET /lookups/colleges`
-- `GET /lookups/colleges/{college_id}`
-- `PUT /lookups/colleges/{college_id}`
-- `DELETE /lookups/colleges/{college_id}`
-- `POST /lookups/departments`
-- `GET /lookups/departments`
-- `GET /lookups/departments/{department_id}`
-- `PUT /lookups/departments/{department_id}`
-- `DELETE /lookups/departments/{department_id}`
-- `POST /lookups/school-years`
-- `GET /lookups/school-years`
-- `GET /lookups/school-years/{school_year_id}`
-- `PUT /lookups/school-years/{school_year_id}`
-- `DELETE /lookups/school-years/{school_year_id}`
-- `POST /lookups/semesters`
-- `GET /lookups/semesters`
-- `GET /lookups/semesters/{semester_id}`
-- `PUT /lookups/semesters/{semester_id}`
-- `DELETE /lookups/semesters/{semester_id}`
-
-### Integrations (API key required)
-
-- `POST /integrations/populate-defaults`
-- `POST /integrations/email/test`
-
-Use request header:
+### API key-protected integration routes
+Use header:
 
 ```http
 X-API-Key: <your_api_key>
 ```
+
+---
+
+## Main Endpoint Groups
+
+- `/auth` - signup, login, current user
+- `/users` - users and role management
+- `/research` - research types, output types, authors, papers
+- `/research-outputs` - publications
+- `/research-evaluations` - evaluation workflow
+- `/presentations` - presentation records
+- `/lookups` - campuses, colleges, departments, school years, semesters
+- `/integrations` - utility/integration endpoints
+
+---
 
 ## Quick Smoke Test
 
@@ -194,7 +112,7 @@ Create account:
 ```bash
 curl -X POST http://localhost:8000/auth/signup \
   -H "Content-Type: application/json" \
-  -d '{"full_name":"Test User","email":"test@example.com","password":"Pass123!"}'
+  -d "{\"full_name\":\"Test User\",\"email\":\"test@example.com\",\"password\":\"Pass123!\"}"
 ```
 
 Login:
@@ -202,58 +120,13 @@ Login:
 ```bash
 curl -X POST http://localhost:8000/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"email":"test@example.com","password":"Pass123!"}'
+  -d "{\"email\":\"test@example.com\",\"password\":\"Pass123!\"}"
 ```
 
-Use returned bearer token on protected routes:
-
-```bash
-curl http://localhost:8000/auth/me \
-  -H "Authorization: Bearer <access_token>"
-```
-
-Create research evaluation (protected):
-
-```bash
-curl -X POST http://localhost:8000/research-evaluations/ \
-  -H "Authorization: Bearer <access_token>"
-  -H "Content-Type: application/json" \
-  -d '{
-    "paper_id": "00000000-0000-0000-0000-000000000000",
-    "status": "Pending",
-    "document_links": {"turnitin": "https://example.com/turnitin"},
-    "authorship_from_link": "https://example.com/authorship",
-    "journal_conference_info": {"venue": "Sample Conference"}
-  }'
-```
+---
 
 ## Notes
 
-<<<<<<< HEAD
-- Tables are created on startup via SQLAlchemy metadata.
-- Table auto-creation can be toggled with `DB_AUTO_CREATE`.
-- `database/schema.sql` is kept as reference schema.
-- Pagination is supported via `skip` and `limit` on list endpoints.
-=======
-- Tables are created on startup by executing `database/schema.sql` when `DB_AUTO_CREATE=true` (default is false).
-- `database/schema.sql` is the source of truth for schema.
-- Pagination is supported via `skip` and `limit` on list endpoints.
->>>>>>> old-repo/main
-=======
-# React + Vite
-
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
-
-Currently, two official plugins are available:
-
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
->>>>>>> scholarsphereUI/main
+- Schema source of truth: `database/schema.sql`
+- If enabled, schema bootstrap runs from `database/schema.sql` on startup
+- Pagination is available on list endpoints via `skip` and `limit`

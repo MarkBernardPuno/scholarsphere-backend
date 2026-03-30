@@ -1,19 +1,26 @@
-<<<<<<< HEAD
-# Local environment secrets
+# Environment and secrets
 .env
+.env.*
+!.env.example
+
+# Python virtual environments
 .venv/
 .venv-1/
 venv/
 backend/venv/
 
-# Python cache
+# Python cache / artifacts
 __pycache__/
 *.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
 
-# Node / React
-frontend/node_modules/
-frontend/dist/
-=======
 # Logs
 logs
 *.log
@@ -23,19 +30,22 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-node_modules
-dist
-dist-ssr
+# Node / frontend artifacts
+node_modules/
+frontend/node_modules/
+dist/
+dist-ssr/
+frontend/dist/
 *.local
 
-# Editor directories and files
+# IDE / OS files
 .vscode/*
 !.vscode/extensions.json
-.idea
+.idea/
 .DS_Store
+Thumbs.db
 *.suo
 *.ntvs*
 *.njsproj
 *.sln
 *.sw?
->>>>>>> scholarsphereUI/main
