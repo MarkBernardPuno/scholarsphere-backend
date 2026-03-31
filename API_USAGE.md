@@ -11,8 +11,8 @@
    docker-compose up --build
    ```
 
-3. The API will be available at: http://localhost:8000
-4. The PostgreSQL database will be available at: localhost:5432 (user: postgres, password: admin123, db: NewScholarSphere)
+3. The API will be available at: http://localhost:8001
+4. The PostgreSQL database will be available at: localhost:5433 (user: postgres, password: admin123, db: NewScholarSphere)
 
 ### 2. API Documentation
 

@@ -1,4 +1,4 @@
-from uuid import UUID
+ # UUID import removed; use int for IDs
 
 from fastapi import APIRouter, Depends, Query, status
 
@@ -18,31 +18,31 @@ def create_presentation(payload: PresentationCreate, db=Depends(get_db), _: dict
 
 @router.get("/", response_model=list[PresentationResponse])
 def list_presentations(
-    paper_id: UUID | None = None,
+    paper_id: int | None = None,
     skip: int = Query(0, ge=0),
     limit: int = Query(50, ge=1, le=100),
     db=Depends(get_db),
     _: dict = Depends(get_current_user),
 ):
-    return service.list_presentations(db, str(paper_id) if paper_id else None, skip, limit)
+    return service.list_presentations(db, paper_id, skip, limit)
 
 
 @router.get("/{presentation_id}", response_model=PresentationResponse)
-def get_presentation(presentation_id: UUID, db=Depends(get_db), _: dict = Depends(get_current_user)):
-    return service.get_presentation(db, str(presentation_id))
+def get_presentation(presentation_id: int, db=Depends(get_db), _: dict = Depends(get_current_user)):
+    return service.get_presentation(db, presentation_id)
 
 
 @router.put("/{presentation_id}", response_model=PresentationResponse)
 def update_presentation(
-    presentation_id: UUID,
+    presentation_id: int,
     payload: PresentationUpdate,
     db=Depends(get_db),
     _: dict = Depends(get_current_user),
 ):
-    return service.update_presentation(db, str(presentation_id), payload)
+    return service.update_presentation(db, presentation_id, payload)
 
 
 @router.delete("/{presentation_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_presentation(presentation_id: UUID, db=Depends(get_db), _: dict = Depends(get_current_user)):
-    service.delete_presentation(db, str(presentation_id))
+def delete_presentation(presentation_id: int, db=Depends(get_db), _: dict = Depends(get_current_user)):
+    service.delete_presentation(db, presentation_id)
     return None

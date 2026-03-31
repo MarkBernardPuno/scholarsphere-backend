@@ -1,28 +1,31 @@
-version: '3.8'
+version: "3.9"
 services:
   db:
     image: postgres:15
     restart: always
     environment:
+      POSTGRES_DB: NewScholarSphere
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: admin123
-      POSTGRES_DB: NewScholarSphere
     ports:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+
   api:
-    build: .
-    command: uvicorn app.main:app --host 0.0.0.0 --port 8000
+    build:
+      context: ./backend_new
+      dockerfile: ../Dockerfile
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    working_dir: /app
     volumes:
-      - .:/app
+      - ./backend_new:/app
     environment:
       DATABASE_URL: postgresql://postgres:admin123@db:5432/NewScholarSphere
-      CORS_ALLOW_ORIGINS: "http://localhost:5175,https://firmamental-unicameral-kane.ngrok-free.dev"
-      DB_AUTO_CREATE: "true"
     ports:
       - "8000:8000"
     depends_on:
       - db
+
 volumes:
   pgdata:

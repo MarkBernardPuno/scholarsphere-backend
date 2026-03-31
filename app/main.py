@@ -29,22 +29,21 @@ app = FastAPI(
     version="2.0.0"
 )
 
-# Development-safe CORS: allow known local frontend origins
-allowed_origins = [
-    "http://localhost:3000",
-    "http://127.0.0.1:3000",
-    "http://localhost:5173",
-    "http://127.0.0.1:5173",
-]
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=allowed_origins,
-    allow_credentials=True,
-    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allow_headers=["Authorization", "Content-Type", "X-API-Key"],
+app = FastAPI(
+    title="Scholar Sphere API",
+    version="2.0.0",
+    description="ScholarSphere backend API with public endpoints for all features.",
+    openapi_tags=[
+        {"name": "Users", "description": "User management endpoints."},
+        {"name": "Research", "description": "Research data endpoints."},
+        {"name": "Lookups", "description": "Lookup tables and reference data."},
+    ],
+    # Remove all security schemes from OpenAPI
+    docs_url="/docs",
+    redoc_url=None,
+    openapi_url="/openapi.json"
 )
-
 
 # Include routers
 app.include_router(auth.router)

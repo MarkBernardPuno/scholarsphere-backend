@@ -1,10 +1,13 @@
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 
+
 class SignupRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    full_name: str
+    first_name: str
+    middle_initial: str | None = None
+    last_name: str
     email: EmailStr
     password: str = Field(min_length=8)
 

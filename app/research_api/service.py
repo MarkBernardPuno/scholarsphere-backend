@@ -1,4 +1,4 @@
-from uuid import UUID
+ # UUID import removed; use int for IDs
 
 from fastapi import HTTPException
 from psycopg2 import Error
@@ -77,7 +77,7 @@ def list_authors(db, skip: int, limit: int):
     )
 
 
-def _get_author_ids_for_paper(db, paper_id: str) -> list[UUID]:
+def _get_author_ids_for_paper(db, paper_id: int) -> list[int]:
     rows = fetch_all(
         db,
         "SELECT author_id FROM research_authors WHERE paper_id = %s ORDER BY author_order NULLS LAST",

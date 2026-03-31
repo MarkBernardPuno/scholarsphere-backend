@@ -3,11 +3,12 @@ from fastapi import HTTPException
 from database.database import fetch_all, fetch_one
 
 
+
 def list_users(db, skip: int, limit: int):
     return fetch_all(
         db,
         """
-        SELECT u.id AS user_id, u.full_name, u.email, u.created_at,
+        SELECT u.id AS user_id, u.first_name, u.middle_initial, u.last_name, u.email, u.created_at,
                r.id AS role_id, r.name AS role_name
         FROM users u
         LEFT JOIN roles r ON r.id = u.role_id
@@ -18,11 +19,12 @@ def list_users(db, skip: int, limit: int):
     )
 
 
+
 def get_user(db, user_id: str):
     user = fetch_one(
         db,
         """
-        SELECT u.id AS user_id, u.full_name, u.email, u.created_at,
+        SELECT u.id AS user_id, u.first_name, u.middle_initial, u.last_name, u.email, u.created_at,
                r.id AS role_id, r.name AS role_name
         FROM users u
         LEFT JOIN roles r ON r.id = u.role_id

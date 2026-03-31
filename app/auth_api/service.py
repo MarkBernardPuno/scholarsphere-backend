@@ -7,7 +7,7 @@ from app.db_errors import raise_db_http_error
 from database.database import fetch_one
 
 
-def signup_user(db, full_name: str, email: str, password: str):
+def signup_user(db, first_name: str, middle_initial: str | None, last_name: str, email: str, password: str):
     existing = fetch_one(db, "SELECT id FROM users WHERE email = %s", (email,))
     if existing:
         raise HTTPException(status_code=400, detail="Email already registered")
@@ -24,14 +24,16 @@ def signup_user(db, full_name: str, email: str, password: str):
         user = fetch_one(
             db,
             """
-            INSERT INTO users (department_id, role_id, full_name, email, password_hash)
-            VALUES (%s, %s, %s, %s, %s)
-            RETURNING id AS user_id, full_name, email, role_id, created_at
+            INSERT INTO users (department_id, role_id, first_name, middle_initial, last_name, email, password_hash)
+            VALUES (%s, %s, %s, %s, %s, %s, %s)
+            RETURNING id AS user_id, first_name, middle_initial, last_name, email, role_id, created_at
             """,
             (
                 None,
                 default_role["id"] if default_role else None,
-                full_name,
+                first_name,
+                middle_initial,
+                last_name,
                 email,
                 hash_password(password),
             ),
